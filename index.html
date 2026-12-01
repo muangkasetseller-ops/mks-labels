@@ -154,9 +154,12 @@
       </div>
     </div>
     <p class="hint">ออเดอร์แยกเป็นการ์ดใบละออเดอร์ แก้ข้อความได้ทุกช่องก่อนดาวน์โหลด · ติ๊กออกเพื่อไม่ทำใบนั้น · จำนวน 0 = เว้นว่างไว้ให้เขียนเอง</p>
+    <p class="hint">ปุ่ม <b>บันทึก PDF ทั้งหมด (.zip)</b> จะตั้งชื่อไฟล์ให้เอง เช่น <code>1.12.69 เจ้าที่ 1.pdf</code> (ใบปะหน้า) และ <code>1.12.69 เจ้าที่ 1.2.pdf</code> (ใบเสร็จ) — เลขเจ้าที่ใช้ลำดับจากแท็บใบยืนยันถ้าตั้งไว้</p>
     <div id="tbl"></div>
     <div class="row" style="margin-top:14px">
-      <button class="pri" id="dlDocx">ดาวน์โหลด Word (.docx)</button>
+      <button class="pri" id="dlZip">บันทึก PDF ทั้งหมด (.zip)</button>
+      <label class="opt"><input type="checkbox" id="zipReceipt" checked> ใส่ใบเสร็จด้วย</label>
+      <button id="dlDocx">ดาวน์โหลด Word (.docx)</button>
       <button id="print">พิมพ์ / บันทึกเป็น PDF</button>
       <span class="hint" id="msg"></span>
     </div>
@@ -204,6 +207,8 @@
 <script src="data/products.js"></script>
 <script src="data/aliases.js"></script>
 <script src="core.js"></script>
+<script src="pdf.js"></script>
+<script src="draw.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

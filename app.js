@@ -219,6 +219,50 @@
     printMode('labels');
   });
 
+  // ---------- บันทึก PDF ทั้งหมดเป็น zip ----------
+  function thaiDate(d) {
+    return d.getDate() + '.' + (d.getMonth() + 1) + '.' + String((d.getFullYear() + 543) % 100).padStart(2, '0');
+  }
+  const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, '-').trim();
+
+  async function pageOf(canvas, q) {
+    const jpeg = await PdfKit.canvasToJpeg(canvas, q);
+    return { jpeg, w: canvas._wmm, h: canvas._hmm, px: canvas.width, py: canvas.height };
+  }
+
+  $('dlZip').addEventListener('click', async () => {
+    const list = chosen();
+    if (!list.length) return;
+    const btn = $('dlZip');
+    btn.disabled = true;
+    const withReceipt = $('zipReceipt').checked;
+    const day = thaiDate(new Date());
+    const files = [];
+    try {
+      for (let i = 0; i < list.length; i++) {
+        const o = list[i];
+        $('msg').textContent = 'กำลังสร้างไฟล์ ' + (i + 1) + '/' + list.length + '…';
+        await new Promise(r => setTimeout(r, 0));
+        const n = (o.seq !== '' && o.seq > 0) ? o.seq : (i + 1);
+        const base = day + ' เจ้าที่ ' + n;
+
+        const lab = Draw.drawLabel(o, headText(o), pieceText(o));
+        files.push({ name: safeName(base) + '.pdf', data: await PdfKit.blobBytes(PdfKit.makePdf([await pageOf(lab, 0.9)])) });
+
+        if (withReceipt) {
+          const rc = Draw.drawReceipt(o);
+          files.push({ name: safeName(base + '.2') + '.pdf', data: await PdfKit.blobBytes(PdfKit.makePdf([await pageOf(rc, 0.88)])) });
+        }
+      }
+      PdfKit.saveBlob(PdfKit.makeZip(files), safeName(day) + '.zip');
+      markDone();
+      $('msg').textContent = 'ดาวน์โหลดแล้ว: ' + day + '.zip (' + files.length + ' ไฟล์)';
+    } catch (err) {
+      $('msg').textContent = 'สร้างไฟล์ไม่สำเร็จ: ' + err.message;
+    }
+    btn.disabled = false;
+  });
+
   // ---------- docx ----------
   $('dlDocx').addEventListener('click', async () => {
     const D = window.docx;

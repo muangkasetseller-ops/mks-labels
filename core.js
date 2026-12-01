@@ -133,7 +133,10 @@
       map.get(no).items.push({
         sku: r['SKU'] || '',
         name: r['Item Name'] || '',
+        variant: r['Variant Name'] || '',
         qty: parseFloat(r['Item Qty'] || '0') || 0,
+        price: parseFloat(r['Item Price'] || '0') || 0,
+        sub: parseFloat(r['Item Subtotal'] || '0') || 0,
       });
     }
     const out = [];
@@ -148,8 +151,16 @@
       if (!transport) warn.push('ไม่มีชื่อขนส่งในโน้ต');
       if (!address) warn.push('ไม่มีที่อยู่');
       if (calc.unknown.length) warn.push('หาสินค้าในตารางไม่เจอ: ' + calc.unknown.map(u => u.sku || u.name).join(', '));
+      const dt = (r['Created At'] || r['Paid At'] || '').slice(0, 10).split('-');
       out.push({
         no: o.no,
+        dateTH: dt.length === 3 ? dt[2] + '/' + dt[1] + '/' + dt[0] : '',
+        items: o.items,
+        subtotal: parseFloat(r['Subtotal'] || '0') || 0,
+        discount: parseFloat(r['Discount'] || '0') || 0,
+        shipCost: parseFloat(r['Shipping Cost'] || '0') || 0,
+        total: parseFloat(r['Total'] || '0') || 0,
+        shipOption: (r['Shipping Option'] || '').trim(),
         transport,
         name,
         phone: stripQuote(r['Customer Phone']),
